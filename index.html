@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnTime | Student Focus & AI Assistant</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --accent-primary: #8b5cf6;
+            --accent-secondary: #ec4899;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%);
+        }
+        
+        .dark body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.07);
+        }
+
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .timer-circle {
+            transition: stroke-dashoffset 0.5s ease-in-out;
+            filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.3));
+        }
+
+        .self-love-banner {
+            background: linear-gradient(90deg, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .floating { animation: float 6s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
+    
+    <nav class="fixed top-0 w-full z-50 glass-card px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 btn-gradient rounded-xl flex items-center justify-center text-white shadow-lg">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div>
+                <span class="text-xl font-extrabold tracking-tight block leading-none">OnTime</span>
+                <span class="text-[10px] uppercase tracking-[0.2em] font-bold opacity-50">Love yourself, then focus</span>
+            </div>
+        </div>
+        <div class="flex gap-4 items-center">
+            <div class="hidden md:flex items-center gap-2 px-4 py-2 bg-white/50 dark:bg-black/20 rounded-full text-xs font-bold">
+                <i class="fas fa-heart text-rose-500"></i>
+                <span class="self-love-banner">Self-Love First</span>
+            </div>
+            <button onclick="toggleDarkMode()" class="w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-800 rounded-xl shadow-sm transition-all hover:scale-110">
+                <i id="theme-icon" class="fas fa-moon text-indigo-500"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-20 px-4 max-w-5xl mx-auto">
+        <!-- Navigation Tabs -->
+        <div class="flex justify-center mb-8 bg-slate-200 dark:bg-slate-900 p-1 rounded-xl w-fit mx-auto">
+            <button onclick="switchTab('focus')" id="tab-focus" class="tab-btn px-6 py-2 rounded-lg font-medium transition-all bg-white dark:bg-slate-800 shadow-sm">Focus</button>
+            <button onclick="switchTab('goals')" id="tab-goals" class="tab-btn px-6 py-2 rounded-lg font-medium transition-all">Goals</button>
+            <button onclick="switchTab('ai')" id="tab-ai" class="tab-btn px-6 py-2 rounded-lg font-medium transition-all">AI Assistant</button>
+        </div>
+
+        <!-- Focus Section (Pomodoro) -->
+        <section id="section-focus" class="tab-content fade-in">
+            <!-- Self Love Reminder -->
+            <div class="mb-8 p-4 glass-card rounded-2xl border-l-4 border-rose-400 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center text-rose-500 shrink-0">
+                    <i class="fas fa-heart floating"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-rose-900 dark:text-rose-200">Daily Mantra</h4>
+                    <p class="text-sm text-rose-700/80 dark:text-rose-300/70 italic">"Your worth is not defined by your productivity. Love yourself, then focus."</p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-10 items-center">
+                <div class="glass-card p-10 rounded-[3rem] text-center relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-2 btn-gradient opacity-20"></div>
+                    
+                    <div class="relative w-72 h-72 mx-auto mb-8">
+                        <svg class="w-full h-full transform -rotate-90">
+                            <circle cx="144" cy="144" r="130" stroke="currentColor" stroke-width="6" fill="transparent" class="text-slate-200/50 dark:text-slate-800/50" />
+                            <circle id="timer-progress" cx="144" cy="144" r="130" stroke="url(#timer-grad)" stroke-width="10" fill="transparent" stroke-dasharray="816.8" stroke-dashoffset="0" class="timer-circle" stroke-linecap="round" />
+                            <defs>
+                                <linearGradient id="timer-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:#8b5cf6" />
+                                    <stop offset="100%" style="stop-color:#ec4899" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="timer-display" class="text-7xl font-extrabold tracking-tighter">25:00</span>
+                            <span id="timer-label" class="text-xs uppercase tracking-[0.3em] font-bold text-slate-400 mt-2">Patience & Focus</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-center gap-4">
+                        <button id="start-btn" onclick="toggleTimer()" class="btn-gradient text-white px-10 py-4 rounded-2xl font-bold shadow-xl shadow-purple-500/20 flex items-center gap-3">
+                            <i id="play-icon" class="fas fa-play"></i> <span id="start-text">Begin Flow</span>
+                        </button>
+                        <button onclick="resetTimer()" class="w-14 h-14 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center hover:bg-slate-50 transition-all shadow-sm border border-slate-200 dark:border-slate-700">
+                            <i class="fas fa-rotate-left"></i>
+                        </button>
+                    </div>
+
+                    <div class="mt-10 flex justify-center gap-3">
+                        <button onclick="setMode('focus')" class="px-4 py-2 text-[10px] uppercase tracking-widest rounded-xl bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 font-bold border border-purple-200 dark:border-purple-800">Study</button>
+                        <button onclick="setMode('short')" class="px-4 py-2 text-[10px] uppercase tracking-widest rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 font-bold border border-rose-200 dark:border-rose-800">Pause</button>
+                        <button onclick="setMode('long')" class="px-4 py-2 text-[10px] uppercase tracking-widest rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-bold border border-slate-200 dark:border-slate-700">Rest</button>
+                    </div>
+                </div>
+
+                <div class="space-y-8">
+                    <div>
+                        <h2 class="text-4xl font-extrabold mb-4 leading-tight">Gently toward <span class="self-love-banner">Greatness.</span></h2>
+                        <p class="text-slate-500 dark:text-slate-400 leading-relaxed font-medium">Focus is a gift you give to your future self. Take a deep breath, settle in, and remember that you are capable of wonderful things.</p>
+                    </div>
+                    
+                    <div class="glass-card p-6 rounded-3xl border-t-4 border-purple-400 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-[-10px] right-[-10px] text-8xl opacity-[0.03] rotate-12">
+                            <i class="fas fa-quote-right"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-400 text-[10px] uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                            <i class="fas fa-clock"></i> Hourly Inspiration
+                        </h3>
+                        <p id="daily-tip" class="text-lg font-semibold text-slate-800 dark:text-slate-100 leading-snug">"Your focus is your superpower. Use it wisely today."</p>
+                    </div>
+
+                    <div class="stats-grid grid grid-cols-2 gap-4">
+                        <div class="glass-card p-6 rounded-2xl border-b-4 border-indigo-400">
+                            <span class="block text-3xl font-black text-indigo-500" id="stat-sessions">0</span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Growth Sessions</span>
+                        </div>
+                        <div class="glass-card p-6 rounded-2xl border-b-4 border-rose-400">
+                            <span class="block text-3xl font-black text-rose-500" id="stat-minutes">0</span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Mindful Minutes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Goals Section -->
+        <section id="section-goals" class="tab-content hidden fade-in">
+            <div class="max-w-2xl mx-auto">
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold">Study Goals</h2>
+                        <p class="text-slate-500 text-sm">Organize your academic roadmap.</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="goal-progress-text" class="text-sm font-semibold text-indigo-600">0% Complete</span>
+                    </div>
+                </div>
+
+                <div class="mb-6 flex gap-2">
+                    <input type="text" id="goal-input" placeholder="e.g., Complete Chapter 4 Calculus..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button onclick="addGoal()" class="bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors">
+                        Add
+                    </button>
+                </div>
+
+                <div id="goals-list" class="space-y-3">
+                    <!-- Goals injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Assistant Section -->
+        <section id="section-ai" class="tab-content hidden fade-in">
+            <div class="max-w-3xl mx-auto glass-card rounded-3xl overflow-hidden flex flex-col h-[600px] shadow-2xl">
+                <div class="bg-indigo-600 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold">Academic AI Ally</h3>
+                            <span class="text-xs text-indigo-200">Online & Ready to Help</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50/50 dark:bg-slate-900/50">
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center text-indigo-600 shrink-0">
+                            <i class="fas fa-robot text-xs"></i>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[80%]">
+                            <p class="text-sm">Hello Scholar! I'm your AI productivity coach. Need help planning your study session, finding motivation, or staying focused? Ask me anything!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700">
+                    <div class="flex gap-2">
+                        <input type="text" id="chat-input" placeholder="Type your struggle or question..." class="flex-1 bg-slate-100 dark:bg-slate-900 px-4 py-2 rounded-xl focus:outline-none border-none">
+                        <button onclick="handleChat()" class="bg-indigo-600 text-white w-10 h-10 rounded-xl flex items-center justify-center hover:bg-indigo-700 transition-colors">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="flex gap-2 mt-3 overflow-x-auto pb-1 no-scrollbar">
+                        <button onclick="quickAsk('I feel unmotivated')" class="shrink-0 text-[10px] bg-slate-100 dark:bg-slate-900 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700 hover:border-indigo-400">I'm unmotivated</button>
+                        <button onclick="quickAsk('How to avoid distraction?')" class="shrink-0 text-[10px] bg-slate-100 dark:bg-slate-900 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700 hover:border-indigo-400">Avoid distraction</button>
+                        <button onclick="quickAsk('Help me plan my day')" class="shrink-0 text-[10px] bg-slate-100 dark:bg-slate-900 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700 hover:border-indigo-400">Plan my day</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // State Management
+        let timeLeft = 25 * 60;
+        let timerId = null;
+        let currentMode = 'focus'; // focus, short, long
+        let stats = JSON.parse(localStorage.getItem('ontimeStats')) || { sessions: 0, minutes: 0 };
+        let goals = JSON.parse(localStorage.getItem('ontimeGoals')) || [];
+
+        // UI Initialization
+        window.onload = () => {
+            updateTimerDisplay();
+            renderGoals();
+            updateStats();
+            updateHourlyQuote();
+            // Refresh quote every hour
+            setInterval(updateHourlyQuote, 1000 * 60 * 60);
+        };
+
+        const hourlyQuotes = [
+            "Self-love is the foundation of all productivity.",
+            "You are enough, even on your least productive days.",
+            "Treat yourself with the same kindness you give to others.",
+            "A calm mind is a powerful tool. Breathe first, study second.",
+            "Your value is inherent, not earned through grades.",
+            "Rest is not a reward, it is a necessity.",
+            "Be patient with your progress. You are growing beautifully.",
+            "One step at a time, with love in your heart.",
+            "Success is empty if you lose yourself along the way.",
+            "You deserve the same focus you give to your textbooks.",
+            "Softness is a strength. Hard work needs a soft heart.",
+            "Focus on being your best friend today.",
+            "Every page you turn is a tribute to your potential.",
+            "Don't compare your Chapter 1 to someone else's Chapter 20.",
+            "Your brain needs kindness to function at its peak.",
+            "Gentle effort leads to sustainable success.",
+            "Hydrate, breathe, and believe in your magic.",
+            "You are doing the best you can, and that is wonderful.",
+            "Let your motivation come from love, not from fear.",
+            "Productivity is a byproduct of a healthy soul.",
+            "Forgive yourself for yesterday's distractions.",
+            "Today is a fresh canvas. Paint it with patience.",
+            "Your potential is limitless when your spirit is fed.",
+            "Love yourself first, and the rest will fall into line."
+        ];
+
+        function updateHourlyQuote() {
+            const hour = new Date().getHours();
+            const quote = hourlyQuotes[hour % hourlyQuotes.length];
+            const quoteEl = document.getElementById('daily-tip');
+            quoteEl.style.opacity = 0;
+            setTimeout(() => {
+                quoteEl.innerText = `"${quote}"`;
+                quoteEl.style.opacity = 1;
+            }, 300);
+        }
+
+        // Dark Mode
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            const icon = document.getElementById('theme-icon');
+            if (document.documentElement.classList.contains('dark')) {
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        }
+
+        // Navigation
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById(`section-${tab}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('bg-white', 'dark:bg-slate-800', 'shadow-sm');
+            });
+            document.getElementById(`tab-${tab}`).classList.add('bg-white', 'dark:bg-slate-800', 'shadow-sm');
+        }
+
+        // Pomodoro Logic
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer-display').innerText = display;
+            
+            // Update Circle
+            const circle = document.getElementById('timer-progress');
+            const total = currentMode === 'focus' ? 25*60 : (currentMode === 'short' ? 5*60 : 15*60);
+            const circumference = 816.8; // Adjusted for new radius 130
+            const offset = circumference - (timeLeft / total) * circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        function toggleTimer() {
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
+                document.getElementById('play-icon').classList.replace('fa-pause', 'fa-play');
+                document.getElementById('start-text').innerText = 'Resume Focus';
+            } else {
+                document.getElementById('play-icon').classList.replace('fa-play', 'fa-pause');
+                document.getElementById('start-text').innerText = 'Pause';
+                timerId = setInterval(() => {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    if (timeLeft <= 0) {
+                        clearInterval(timerId);
+                        timerId = null;
+                        handleTimerComplete();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerId);
+            timerId = null;
+            setMode(currentMode);
+            document.getElementById('play-icon').classList.replace('fa-pause', 'fa-play');
+            document.getElementById('start-text').innerText = 'Start Focus';
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            if (mode === 'focus') {
+                timeLeft = 25 * 60;
+                document.getElementById('timer-label').innerText = 'Focus Time';
+            } else if (mode === 'short') {
+                timeLeft = 5 * 60;
+                document.getElementById('timer-label').innerText = 'Short Break';
+            } else {
+                timeLeft = 15 * 60;
+                document.getElementById('timer-label').innerText = 'Long Break';
+            }
+            updateTimerDisplay();
+        }
+
+        function handleTimerComplete() {
+            if (currentMode === 'focus') {
+                stats.sessions++;
+                stats.minutes += 25;
+                localStorage.setItem('ontimeStats', JSON.stringify(stats));
+                updateStats();
+                alert('Great job! Session complete. Take a break.');
+            }
+            resetTimer();
+        }
+
+        function updateStats() {
+            document.getElementById('stat-sessions').innerText = stats.sessions;
+            document.getElementById('stat-minutes').innerText = stats.minutes;
+        }
+
+        // Goals Logic
+        function addGoal() {
+            const input = document.getElementById('goal-input');
+            if (input.value.trim() === '') return;
+            
+            goals.push({ id: Date.now(), text: input.value, completed: false });
+            input.value = '';
+            saveGoals();
+            renderGoals();
+        }
+
+        function toggleGoal(id) {
+            goals = goals.map(g => g.id === id ? {...g, completed: !g.completed} : g);
+            saveGoals();
+            renderGoals();
+        }
+
+        function deleteGoal(id) {
+            goals = goals.filter(g => g.id !== id);
+            saveGoals();
+            renderGoals();
+        }
+
+        function saveGoals() {
+            localStorage.setItem('ontimeGoals', JSON.stringify(goals));
+        }
+
+        function renderGoals() {
+            const list = document.getElementById('goals-list');
+            list.innerHTML = '';
+            
+            goals.forEach(goal => {
+                const div = document.createElement('div');
+                div.className = `flex items-center justify-between p-4 rounded-2xl glass-card transition-opacity ${goal.completed ? 'opacity-60' : ''}`;
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <button onclick="toggleGoal(${goal.id})" class="w-6 h-6 rounded-full border-2 ${goal.completed ? 'bg-indigo-600 border-indigo-600' : 'border-slate-300'} flex items-center justify-center transition-colors">
+                            ${goal.completed ? '<i class="fas fa-check text-white text-[10px]"></i>' : ''}
+                        </button>
+                        <span class="${goal.completed ? 'line-through text-slate-500' : 'font-medium'}">${goal.text}</span>
+                    </div>
+                    <button onclick="deleteGoal(${goal.id})" class="text-slate-400 hover:text-red-500 transition-colors">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                `;
+                list.appendChild(div);
+            });
+
+            const completedCount = goals.filter(g => g.completed).length;
+            const percentage = goals.length === 0 ? 0 : Math.round((completedCount / goals.length) * 100);
+            document.getElementById('goal-progress-text').innerText = `${percentage}% Complete`;
+        }
+
+        // AI Assistant Logic (Simulated AI Brain)
+        function handleChat() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            appendMessage('user', message);
+            input.value = '';
+
+            // Simulate "Thinking"
+            setTimeout(() => {
+                const response = getAIResponse(message);
+                appendMessage('ai', response);
+            }, 600);
+        }
+
+        function quickAsk(q) {
+            appendMessage('user', q);
+            setTimeout(() => {
+                appendMessage('ai', getAIResponse(q));
+            }, 600);
+        }
+
+        function appendMessage(sender, text) {
+            const chatMessages = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = `flex gap-3 ${sender === 'user' ? 'flex-row-reverse' : ''}`;
+            
+            const iconHtml = sender === 'ai' 
+                ? '<div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center text-indigo-600 shrink-0"><i class="fas fa-robot text-xs"></i></div>'
+                : '<div class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-600 shrink-0"><i class="fas fa-user text-xs"></i></div>';
+            
+            div.innerHTML = `
+                ${iconHtml}
+                <div class="${sender === 'ai' ? 'bg-white dark:bg-slate-800 rounded-tl-none' : 'bg-indigo-600 text-white rounded-tr-none'} p-3 rounded-2xl shadow-sm max-w-[80%]">
+                    <p class="text-sm">${text}</p>
+                </div>
+            `;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getAIResponse(msg) {
+            const input = msg.toLowerCase();
+            
+            if (input.includes('unmotivated') || input.includes('sad') || input.includes('quit') || input.includes('hard')) {
+                return "I hear you, and it's okay to feel this way. Before we look at the books, let's look at you. Have you eaten? Are you hydrated? **Remember: You must love yourself first to focus.** Take 5 minutes to just breathe and acknowledge how hard you're working. You are doing great.";
+            }
+            if (input.includes('distraction') || input.includes('phone') || input.includes('focus')) {
+                return "Your attention is your most precious resource because it's a part of *you*. When you put the phone away, you're not 'restricting' yourself—you're protecting your peace. Try one Pomodoro session as a gift of quiet time for your mind.";
+            }
+            if (input.includes('plan') || input.includes('how to start')) {
+                return "Let's start small. Overwhelming yourself is the opposite of self-love. What's the *one* thing that would make you feel most relieved to finish? Just one. Put it in your Goals, and we'll do it together.";
+            }
+            if (input.includes('love') || input.includes('self')) {
+                return "Self-love is the ultimate productivity hack. When you stop being your own harshest critic, you free up so much energy to actually learn. You are a human being, not a productivity machine!";
+            }
+            if (input.includes('thank')) {
+                return "You're so welcome! Remember to be kind to yourself today. You're my favorite scholar!";
+            }
+            
+            return "That's a valid concern. Just remember: stay gentle with yourself. If you're struggling with this topic, it doesn't mean you're not smart—it just means you're learning. What can I do to help you feel more capable right now?";
+        }
+
+        // Support Enter key for chat
+        document.getElementById('chat-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') handleChat();
+        });
+    </script>
+</body>
+</html>
